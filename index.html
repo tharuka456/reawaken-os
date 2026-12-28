@@ -371,6 +371,54 @@
       box-shadow: 0 0 8px rgba(174, 244, 255, 0.25);
     }
 
+    /* Futuristic Clock Time Picker Inputs */
+    .clock-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .clock-input-wrap input[type="time"] {
+      padding-right: 36px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+    .clock-input-wrap input[type="time"]::-webkit-calendar-picker-indicator {
+      opacity: 0;
+      position: absolute;
+      right: 0;
+      width: 34px;
+      height: 100%;
+      cursor: pointer;
+    }
+    .clock-icon-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--cyan-ice);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.7));
+    }
+    .calc-dur-badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--green-stat);
+      background: rgba(20, 83, 45, 0.25);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      padding: 5px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     /* 2000-2026 x 3 Year Matrix Grid */
     .year-grid {
       display: grid;
@@ -815,19 +863,45 @@
           <button type="button" class="sl-btn" data-dtab="extra">EXTRA CLASSES</button>
         </div>
 
-        <!-- D1: Daily Quest (13h + Rollover + Midnight Penalty) -->
+        <!-- D1: Daily Quest (13h + Auto Dual-Clock Duration + Midnight Penalty) -->
         <div class="d-panel" data-dpanel="daily">
           <div id="dailyAlertBox" class="note-box">Logged: 0.0h / 13.0h — 13.0h left today.</div>
           <div class="form-grid-3">
             <div><label class="field-lbl">DAY</label><input id="dqDay" type="date" value="2026-12-27" /></div>
-            <div><label class="field-lbl">TIME RANGE</label><input id="dqRange" type="text" /></div>
-            <div><label class="field-lbl">HOURS</label><input id="dqHours" type="number" step="0.5" min="0.5" max="16" value="1" /></div>
+            <div>
+              <label class="field-lbl">START TIME</label>
+              <div class="clock-input-wrap">
+                <input id="dqStart" type="time" value="07:30" oninput="updateAutoDuration()" />
+                <span class="clock-icon-btn" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polyline points="12 7 12 12 15.5 14"></polyline>
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div>
+              <label class="field-lbl">END TIME</label>
+              <div class="clock-input-wrap">
+                <input id="dqEnd" type="time" value="08:20" oninput="updateAutoDuration()" />
+                <span class="clock-icon-btn" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polyline points="12 7 12 12 15.5 14"></polyline>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="calc-dur-badge" id="dqAutoDurBadge">
+            <span>AUTO-DURATION (MORNING → NIGHT)</span>
+            <span id="dqAutoDurText">50m (0.83h)</span>
           </div>
           <div class="form-grid-2">
-            <div><label class="field-lbl">QUEST</label><input id="dqQuest" type="text" /></div>
+            <div><label class="field-lbl">QUEST</label><input id="dqQuest" type="text" placeholder="e.g. Morning Study Block" /></div>
             <div>
               <label class="field-lbl">SAME-DAY RECOVERY (POST-MIDNIGHT)</label>
-              <select id="dqRecovery">
+              <select id="dqRecovery" onchange="updateAutoDuration()">
                 <option value="no">Normal Study Block</option>
                 <option value="yes">Yes — Recovery (e.g. 12 AM–4 AM)</option>
               </select>
@@ -1318,15 +1392,53 @@
       showBigModal("SYSTEM // MCQ LOGGED", lines, false);
     }
 
+    /* Auto Duration Calculator (Morning -> Night, e.g. 11:30 -> 12:40 = 1h 10m / 1.17h) */
+    function parseTimeToMins(tStr) {
+      if (!tStr || !tStr.includes(":")) return null;
+      const [h, m] = tStr.split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function computeTimeBlockDuration() {
+      const startStr = document.getElementById("dqStart").value;
+      const endStr = document.getElementById("dqEnd").value;
+      const recovery = document.getElementById("dqRecovery").value;
+      const sMin = parseTimeToMins(startStr);
+      const eMin = parseTimeToMins(endStr);
+      if (sMin === null || eMin === null) return { mins: 0, hours: 0, label: "Invalid time" };
+      let diff = eMin - sMin;
+      if (diff <= 0) {
+        if (recovery === "yes" || diff < 0) diff += 1440;
+      }
+      const hours = Number((diff / 60).toFixed(2));
+      const hPart = Math.floor(diff / 60);
+      const mPart = diff % 60;
+      const label = hPart > 0
+        ? (mPart > 0 ? `${hPart}h ${mPart}m (${hours.toFixed(2)}h)` : `${hPart}h (${hours.toFixed(2)}h)`)
+        : `${mPart}m (${hours.toFixed(2)}h)`;
+      return { mins: diff, hours, label, startStr, endStr };
+    }
+
+    function updateAutoDuration() {
+      const res = computeTimeBlockDuration();
+      const el = document.getElementById("dqAutoDurText");
+      if (el) el.textContent = res.label;
+    }
+
     function addDailyQuest() {
       const day = document.getElementById("dqDay").value;
-      const range = document.getElementById("dqRange").value.trim() || "Block";
-      const hours = Number(document.getElementById("dqHours").value || 1);
+      const dur = computeTimeBlockDuration();
+      const startStr = dur.startStr || "07:30";
+      const endStr = dur.endStr || "08:20";
+      const range = `${startStr} - ${endStr}`;
+      const hours = dur.hours > 0 ? dur.hours : 0;
       const quest = document.getElementById("dqQuest").value.trim() || "Study Block";
       const recovery = document.getElementById("dqRecovery").value;
-      state.dailyQuests.unshift({ day, range, hours, quest, recovery, done: false });
-      document.getElementById("dqRange").value = "";
+      state.dailyQuests.unshift({ day, startTime: startStr, endTime: endStr, range, hours, quest, recovery, done: false });
+      document.getElementById("dqStart").value = endStr;
       document.getElementById("dqQuest").value = "";
+      updateAutoDuration();
       playSFX("tick");
       saveState();
     }
@@ -1684,7 +1796,7 @@
         alertBox.textContent = `13.0h target met! Logged: ${totalHrs.toFixed(1)}h today.`;
       }
       document.getElementById("dailyBody").innerHTML = state.dailyQuests.length
-        ? state.dailyQuests.map((q, i) => `<tr><td><input type="checkbox" data-chk-dq="${i}" ${q.done ? "checked" : ""} /></td><td>${esc(q.day)} ${esc(q.range)}${q.recovery === "yes" ? " (Same-day)" : ""}</td><td style="${q.done ? "text-decoration:line-through;opacity:0.6" : ""}">${esc(q.quest)}</td><td>${q.hours}h</td><td><button type="button" class="sl-btn danger" data-del-dq="${i}">DEL</button></td></tr>`).join("")
+        ? state.dailyQuests.map((q, i) => `<tr><td><input type="checkbox" data-chk-dq="${i}" ${q.done ? "checked" : ""} /></td><td>${esc(q.day)} ${esc(q.range)}${q.recovery === "yes" ? " (Same-day)" : ""}</td><td style="${q.done ? "text-decoration:line-through;opacity:0.6" : ""}">${esc(q.quest)}</td><td>${Number(q.hours || 0).toFixed(2)}h</td><td><button type="button" class="sl-btn danger" data-del-dq="${i}">DEL</button></td></tr>`).join("")
         : '<tr><td colspan="5" class="muted">No daily quest blocks added yet.</td></tr>';
 
       document.getElementById("sleepBody").innerHTML = state.sleepLogs.length
@@ -1772,6 +1884,7 @@
       setInterval(() => pullCloudState(false), 30000);
     }
     renderAll();
+    updateAutoDuration();
     updateClocks();
     setInterval(updateClocks, 1000);
     setTimeout(openWakeModalIfNeeded, 350);
