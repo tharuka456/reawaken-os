@@ -1,382 +1,198 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYSTEM // REAWAKEN — SHADOW MONARCH OS v5.23</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-void: #05020a;
-      --bg-panel: rgba(14, 7, 26, 0.94);
-      --bg-inner: rgba(6, 3, 14, 0.9);
-      --purple-neon: #b829ff;
-      --purple-bright: #d966ff;
-      --purple-deep: #4a0d78;
-      --cyan-ice: #aef4ff;
-      --cyan-glow: #38bdf8;
-      --green-stat: #4ade80;
-      --amber-warn: #fbbf24;
-      --red-penalty: #ff2e4d;
-      --text-main: #f4ecff;
-      --text-dim: #9c88b8;
-      --border-inner: rgba(174, 244, 255, 0.38);
-    }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      background: var(--bg-void);
-      color: var(--text-main);
-      font-family: 'Chakra Petch', system-ui, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(ellipse at 50% 0%, rgba(120, 22, 200, 0.24) 0%, transparent 55%),
-        radial-gradient(ellipse at 50% 100%, rgba(74, 13, 120, 0.18) 0%, transparent 60%),
-        repeating-linear-gradient(0deg, rgba(184, 41, 255, 0.025) 0px, rgba(184, 41, 255, 0.025) 1px, transparent 1px, transparent 4px);
-    }
-
-    .app-shell {
-      max-width: 1420px;
-      margin: 0 auto;
-      padding: 16px 14px 48px;
-    }
-
-    /* Top Bar */
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .brand-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(16px, 2.5vw, 22px);
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      color: #fff;
-      text-shadow: 0 1px 0 rgba(0,0,0,0.9), 0 0 10px rgba(184, 41, 255, 0.5);
-    }
-    .brand-sub {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 11px;
-      color: var(--cyan-ice);
-      letter-spacing: 0.14em;
-    }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-    .sl-btn {
-      background: rgba(30, 10, 52, 0.92);
-      color: var(--text-main);
-      border: 1px solid var(--purple-neon);
-      padding: 7px 11px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-    }
-    .sl-btn:hover, .sl-btn.active {
-      background: var(--purple-neon);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(184, 41, 255, 0.45);
-    }
-    .sl-btn.cyan { border-color: var(--cyan-ice); color: var(--cyan-ice); }
-    .sl-btn.cyan:hover, .sl-btn.cyan.active { background: var(--cyan-ice); color: #05020a; }
-    .sl-btn.green { border-color: var(--green-stat); color: var(--green-stat); }
-    .sl-btn.green:hover { background: var(--green-stat); color: #05020a; }
-    .sl-btn.danger { border-color: var(--red-penalty); color: #ff8095; }
-    .sl-btn.danger:hover { background: var(--red-penalty); color: #fff; }
-
-    .secret-quest-banner {
-      position: relative;
-      margin-bottom: 14px;
-      padding: 12px 18px;
-      background:
-        repeating-linear-gradient(0deg, rgba(174, 244, 255, 0.04) 0px, rgba(174, 244, 255, 0.04) 1px, transparent 1px, transparent 3px),
-        linear-gradient(90deg, rgba(16, 6, 36, 0.96), rgba(38, 12, 74, 0.95), rgba(16, 6, 36, 0.96));
-      border-top: 2px solid var(--cyan-ice);
-      border-bottom: 2px solid var(--purple-neon);
-      border-left: 1px solid rgba(174, 244, 255, 0.45);
-      border-right: 1px solid rgba(174, 244, 255, 0.45);
-      box-shadow: 0 0 28px rgba(184, 41, 255, 0.32), inset 0 0 20px rgba(56, 189, 248, 0.14);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .secret-quest-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(13px, 2vw, 17px);
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #fff;
-      text-shadow:
-        0 0 8px rgba(184, 41, 255, 0.95),
-        0 0 18px rgba(120, 40, 220, 0.8),
-        0 2px 0 #1c0836;
-    }
-    .secret-quest-title em {
-      font-style: italic;
-      color: #f3e8ff;
-    }
-    .secret-quest-meta {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 11px;
-      color: var(--cyan-ice);
-      letter-spacing: 0.1em;
-    }
-
-    /* PC Side-by-Side 2x2 Grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    /* Solo Leveling Frame */
-    .sl-frame {
-      position: relative;
-      background: var(--bg-panel);
-      border-top: 2px solid var(--purple-neon);
-      border-bottom: 2px solid var(--purple-neon);
-      border-left: 1px solid rgba(184, 41, 255, 0.35);
-      border-right: 1px solid rgba(184, 41, 255, 0.35);
-      box-shadow: 0 0 22px rgba(140, 20, 255, 0.22), inset 0 0 18px rgba(110, 20, 200, 0.12);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-    }
-    .sl-frame::before, .sl-frame::after {
-      content: "";
-      position: absolute;
-      left: 12%;
-      right: 12%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--purple-bright), #fff, var(--purple-bright), transparent);
-      box-shadow: 0 0 10px var(--purple-neon);
-    }
-    .sl-frame::before { top: -2px; }
-    .sl-frame::after { bottom: -2px; }
-
-    .sl-inner {
-      border: 1px solid var(--border-inner);
-      background: var(--bg-inner);
-      padding: 14px;
-      flex: 1;
-    }
-
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(174, 244, 255, 0.22);
-    }
-    .sl-header-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid var(--border-inner);
-      padding: 4px 14px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      color: #fff;
-      background: rgba(20, 8, 40, 0.85);
-    }
-
-    .pill {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 11px;
-      padding: 3px 8px;
-      border: 1px solid rgba(174,244,255,0.45);
-      color: var(--cyan-ice);
-      background: rgba(14,7,26,0.9);
-    }
-    .pill.purple { border-color: var(--purple-neon); color: var(--purple-bright); }
-    .pill.green { border-color: var(--green-stat); color: var(--green-stat); }
-    .pill.amber { border-color: var(--amber-warn); color: var(--amber-warn); }
-    .pill.red { border-color: var(--red-penalty); color: #ff8095; }
-
-    /* Panel A Hero */
-    .hero-rank-level {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      text-align: center;
-      padding: 12px 6px;
-      border-top: 1px solid rgba(174, 244, 255, 0.28);
-      border-bottom: 1px solid rgba(174, 244, 255, 0.28);
-      margin-bottom: 12px;
-      background: rgba(12, 5, 24, 0.78);
-    }
-    .hero-rank-level > div:first-child { border-right: 1px solid rgba(174, 244, 255, 0.22); }
-    .giant-num {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(44px, 6vw, 66px);
-      font-weight: 900;
-      line-height: 0.96;
-      color: #fff;
-      -webkit-text-stroke: 1px rgba(174, 244, 255, 0.45);
-      text-shadow: 0 2px 0 #05020a, 0 0 12px rgba(174, 244, 255, 0.35);
-    }
-    .giant-rank {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(42px, 5.8vw, 62px);
-      font-weight: 900;
-      line-height: 0.96;
-      color: #e9c4ff;
-      -webkit-text-stroke: 1.5px #4a0d78;
-      text-shadow: 0 2px 0 #05020a, 0 0 10px rgba(184, 41, 255, 0.45);
-    }
-    .giant-label {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.26em;
-      color: var(--cyan-ice);
-      margin-top: 6px;
-    }
-
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 12px;
-    }
-
-    .bar-wrap { margin-bottom: 9px; }
-    .bar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 11px;
-      color: var(--cyan-ice);
-      margin-bottom: 4px;
-    }
-    .bar-track {
-      height: 10px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(174,244,255,0.45);
-      overflow: hidden;
-    }
-    .bar-fill {
+      right: 0;
+      width: 34px;
       height: 100%;
-      background: linear-gradient(90deg, var(--purple-deep), var(--purple-neon), var(--cyan-ice));
-      transition: width 0.3s ease;
+      cursor: pointer;
     }
-    .bar-fill.hp { background: linear-gradient(90deg, #16a34a, #4ade80); }
-    .bar-fill.cp { background: linear-gradient(90deg, #0284c7, #38bdf8, #aef4ff); }
+    .clock-icon-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--cyan-ice);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.7));
+    }
+    .calc-dur-badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--green-stat);
+      background: rgba(20, 83, 45, 0.25);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      padding: 5px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
-    .countdown-grid {
+    /* 2000-2026 x 3 Year Matrix Grid */
+    .year-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 6px;
       margin-top: 10px;
     }
-    .cd-card {
-      background: rgba(16, 7, 34, 0.92);
-      border: 1px solid rgba(174, 244, 255, 0.35);
-      border-left: 3px solid var(--amber-warn);
-      padding: 8px 10px;
+    .year-cell {
+      background: rgba(16, 7, 30, 0.92);
+      border: 1px solid rgba(174, 244, 255, 0.28);
+      padding: 7px 6px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.1s;
     }
-    .cd-card.al { border-left-color: var(--purple-neon); }
-    .cd-label {
+    .year-cell:hover { border-color: var(--cyan-ice); transform: translateY(-1px); }
+    .year-cell.done-1 { border-color: var(--purple-bright); background: rgba(74, 13, 120, 0.45); }
+    .year-cell.done-2 { border-color: var(--cyan-ice); background: rgba(14, 70, 105, 0.45); }
+    .year-cell.done-3 { border-color: var(--green-stat); background: rgba(20, 83, 45, 0.48); }
+    .year-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .year-pass {
       font-family: 'Share Tech Mono', monospace;
       font-size: 9px;
-      letter-spacing: 0.1em;
-      color: var(--amber-warn);
-      margin-bottom: 2px;
+      color: var(--cyan-ice);
     }
-    .cd-card.al .cd-label { color: var(--purple-bright); }
-    .cd-time {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 14px;
-      font-weight: 800;
-      color: #fff;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Panel B: Marks Graph */
-    .graph-box {
-      background: rgba(8, 4, 18, 0.94);
-      border: 1px solid rgba(174, 244, 255, 0.32);
-      padding: 10px;
-      margin-top: 10px;
-    }
-    .graph-box canvas {
-      width: 100%;
-      height: 220px;
-      display: block;
-    }
-
-    /* Forms & Inputs */
-    .form-grid-5 {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .form-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 720px) {
-      .form-grid-5, .form-grid-3, .form-grid-2 { grid-template-columns: 1fr; }
-    }
-
-    label.field-lbl {
-      display: block;
+    .year-marks {
       font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--green-stat);
+      margin-top: 3px;
+    }
+    .year-marks.empty { color: var(--text-dim); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      border-bottom: 1px solid rgba(184, 41, 255, 0.24);
+      padding: 7px 6px;
+      text-align: left;
+    }
+    th {
+      font-family: 'Orbitron', sans-serif;
       font-size: 10px;
       color: var(--cyan-ice);
       letter-spacing: 0.08em;
-      margin-bottom: 4px;
-      text-transform: uppercase;
     }
-    input, select {
-      width: 100%;
-      height: 35px;
-      background: rgba(10, 4, 20, 0.96);
-      border: 1px solid rgba(184, 41, 255, 0.58);
-      color: #fff;
-      padding: 0 8px;
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 13px;
-      outline: none;
+    .muted { color: var(--text-dim); font-size: 12px; }
+    .hidden { display: none !important; }
+
+    .note-box {
+      padding: 9px 11px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(174, 244, 255, 0.4);
+      background: rgba(14, 116, 144, 0.16);
+      color: var(--cyan-ice);
     }
-    input:focus, select:focus {
-      border-color: var(--cyan-ice);
-      box-shadow: 0 0 8px rgba(174, 244, 255, 0.25);
+    .note-box.ok {
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(20, 83, 45, 0.28);
+      color: #bbf7d0;
     }
 
-    /* Futuristic Clock Time Picker Inputs */
-    .clock-input-wrap {
-      position: relative;
-      display: flex;
+    /* Solo Leveling Big Notification Overlay */
+    .sl-big-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4000;
+      background: rgba(2, 6, 18, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
       align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
+    .sl-big-overlay.show { display: flex; }
+
+    .sl-big-window {
+      width: min(600px, 94vw);
+      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+      background:
+        repeating-linear-gradient(0deg, rgba(56, 189, 248, 0.04) 0px, rgba(56, 189, 248, 0.04) 1px, transparent 1px, transparent 3px),
+        linear-gradient(180deg, rgba(9, 24, 54, 0.98) 0%, rgba(4, 10, 24, 0.99) 100%);
+      border-top: 3px solid #38bdf8;
+      border-bottom: 3px solid #38bdf8;
+      border-left: 1px solid rgba(56, 189, 248, 0.55);
+      border-right: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 60px rgba(56, 189, 248, 0.42), inset 0 0 36px rgba(14, 116, 144, 0.28);
+      padding: 26px 24px 22px;
+      text-align: center;
+    }
+    .sl-big-window.penalty {
+      border-top-color: #ff2e4d;
+      border-bottom-color: #ff2e4d;
+      border-left-color: rgba(255, 46, 77, 0.6);
+      border-right-color: rgba(255, 46, 77, 0.6);
+      box-shadow: 0 0 60px rgba(255, 46, 77, 0.38), inset 0 0 36px rgba(159, 18, 57, 0.3);
+    }
+    .sl-big-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.65);
+      background: rgba(14, 116, 144, 0.25);
+      padding: 6px 20px;
+      margin-bottom: 16px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: #e0f2fe;
+    }
+    .sl-big-window.penalty .sl-big-header {
+      border-color: rgba(255, 128, 149, 0.7);
+      background: rgba(159, 18, 57, 0.35);
+      color: #ffe4e6;
+    }
+    .sl-big-message {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .sl-big-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: #93c5fd;
+      margin-bottom: 18px;
+    }
+    .sl-big-btn {
+      background: rgba(14, 116, 144, 0.35);
+      color: #e0f2fe;
+      border: 1px solid #38bdf8;
+      padding: 9px 28px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+    }
+    .sl-big-btn:hover { background: #38bdf8; color: #020617; }
+    .sl-big-window.penalty .sl-big-btn {
+      border-color: #ff2e4d;
+      background: rgba(159, 18, 57, 0.35);
+      color: #ffe4e6;
+    }
+    .sl-big-window.penalty .sl-big-btn:hover { background: #ff2e4d; color: #fff; }
+
     .clock-input-wrap input[type="time"] {
       padding-right: 36px;
       font-family: 'Share Tech Mono', monospace;
@@ -579,9 +395,353 @@
       color: #ffe4e6;
     }
     .sl-big-window.penalty .sl-big-btn:hover { background: #ff2e4d; color: #fff; }
+
+    /* Futuristic Cosmic Arcane Clock Picker Modal */
+    .cosmic-clock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4500;
+      background: radial-gradient(circle at center, rgba(6, 20, 48, 0.88) 0%, rgba(2, 4, 12, 0.94) 70%);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .cosmic-clock-overlay.show { display: flex; }
+
+    .cosmic-clock-window {
+      width: min(410px, 95vw);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.16) 0%, rgba(5, 10, 26, 0.97) 68%),
+        repeating-linear-gradient(0deg, rgba(56, 189, 248, 0.03) 0px, rgba(56, 189, 248, 0.03) 1px, transparent 1px, transparent 3px);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 55px rgba(56, 189, 248, 0.35), inset 0 0 32px rgba(14, 116, 144, 0.25);
+      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+      padding: 18px 16px 16px;
+      text-align: center;
+    }
+    .cc-header {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--cyan-ice);
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+      margin-bottom: 10px;
+    }
+    .cc-digital-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .cc-seg-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      min-width: 64px;
+      padding: 4px 10px;
+      background: rgba(8, 22, 48, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #cfefff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cc-seg-btn.active {
+      border-color: #aef4ff;
+      color: #fff;
+      background: rgba(14, 116, 144, 0.45);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+    }
+    .cc-colon {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--cyan-glow);
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+    }
+    .cc-ampm {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-left: 6px;
+    }
+    .cc-ampm-btn {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      padding: 3px 9px;
+      background: rgba(8, 22, 48, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #8bbad6;
+      cursor: pointer;
+    }
+    .cc-ampm-btn.active {
+      background: #38bdf8;
+      color: #020617;
+      border-color: #aef4ff;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+    .cc-dial-stage {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto 12px;
+      touch-action: none;
+      user-select: none;
+      cursor: pointer;
+    }
+    .cc-dial-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+    @keyframes ccSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes ccSpinRev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes ccPulseCore {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+    .cc-ring-spin {
+      transform-origin: 140px 140px;
+      animation: ccSpinSlow 28s linear infinite;
+    }
+    .cc-ring-spin-rev {
+      transform-origin: 140px 140px;
+      animation: ccSpinRev 18s linear infinite;
+    }
+    .cc-arc-sweep {
+      transform-origin: 140px 140px;
+      animation: ccSpinSlow 4.5s linear infinite;
+    }
+    .cc-core-pulse {
+      transform-origin: 140px 140px;
+      animation: ccPulseCore 2.2s ease-in-out infinite;
+    }
+    .cc-hand-smooth {
+      transform-origin: 140px 140px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cc-hint {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: #8ad8ff;
+      margin-bottom: 12px;
+    }
+    .cc-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+      /* Pre-Jan 1, 2027 Full-Screen Lockout Overlay */
+    .prelaunch-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(184, 41, 255, 0.24) 0%, rgba(10, 4, 24, 0.96) 52%, #030108 100%),
+        repeating-linear-gradient(0deg, rgba(174, 244, 255, 0.03) 0px, rgba(174, 244, 255, 0.03) 1px, transparent 1px, transparent 4px);
+      backdrop-filter: blur(12px);
+    }
+    .prelaunch-lock-overlay.show {
+      display: flex;
+    }
+    .prelaunch-lock-card {
+      width: min(860px, 96vw);
+      padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 44px);
+      text-align: center;
+      background: linear-gradient(180deg, rgba(17, 7, 36, 0.96) 0%, rgba(6, 3, 14, 0.99) 100%);
+      border-top: 3px solid var(--cyan-ice);
+      border-bottom: 3px solid var(--purple-neon);
+      border-left: 1px solid rgba(174, 244, 255, 0.45);
+      border-right: 1px solid rgba(174, 244, 255, 0.45);
+      clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 24px, 100% calc(100% - 24px), calc(100% - 24px) 100%, 24px 100%, 0 calc(100% - 24px), 0 24px);
+      box-shadow: 0 0 80px rgba(184, 41, 255, 0.35), inset 0 0 48px rgba(56, 189, 248, 0.14);
+    }
+    .prelaunch-kicker {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(11px, 1.8vw, 14px);
+      letter-spacing: 0.28em;
+      color: var(--cyan-ice);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .prelaunch-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(42px, 10vw, 96px);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      line-height: 1;
+      color: #fff;
+      text-shadow:
+        0 0 18px rgba(184, 41, 255, 0.9),
+        0 0 48px rgba(56, 189, 248, 0.45),
+        0 4px 0 #240844;
+      margin-bottom: 24px;
+    }
+    .prelaunch-countdown {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(28px, 6.4vw, 68px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--cyan-ice);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.75);
+      padding: 18px 14px;
+      margin: 0 auto 20px;
+      border-top: 1px solid rgba(174, 244, 255, 0.35);
+      border-bottom: 1px solid rgba(174, 244, 255, 0.35);
+      background: rgba(10, 4, 24, 0.78);
+    }
+
+    .prelaunch-quest-panel {
+      margin: 22px auto 24px;
+      max-width: 680px;
+      text-align: left;
+      padding: 18px 18px 16px;
+      background: rgba(8, 4, 20, 0.92);
+      border: 1px solid rgba(174, 244, 255, 0.35);
+      border-left: 3px solid var(--cyan-ice);
+    }
+    .prelaunch-quest-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--cyan-ice);
+    }
+    .prelaunch-quest-list {
+      margin-top: 12px;
+      max-height: 190px;
+      overflow-y: auto;
+      border-top: 1px solid rgba(174, 244, 255, 0.18);
+    }
+    .prelaunch-quest-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 4px;
+      border-bottom: 1px solid rgba(184, 41, 255, 0.2);
+      font-size: 12px;
+    }
+    .prelaunch-enter-btn {
+      margin-top: 8px;
+      padding: 13px 34px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #05020a;
+      background: linear-gradient(90deg, var(--cyan-ice), #d966ff);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(174, 244, 255, 0.45);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .prelaunch-enter-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 38px rgba(217, 102, 255, 0.7);
+    }
+    .prelaunch-reopen-btn {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid rgba(174, 244, 255, 0.45);
+      color: var(--cyan-ice);
+      padding: 7px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+    }
+    .prelaunch-reopen-btn:hover {
+      background: rgba(174, 244, 255, 0.14);
+    }
+
+    .prelaunch-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(12px, 1.8vw, 15px);
+      letter-spacing: 0.16em;
+      color: var(--text-dim);
+    }
+
   </style>
 </head>
 <body>
+  <!-- Full-Screen Pre-Launch Lockout (Hidden Until Jan 1, 2027) -->
+  <div id="prelaunchLockOverlay" class="prelaunch-lock-overlay" aria-live="polite">
+    <div class="prelaunch-lock-card">
+      <div class="prelaunch-kicker">[ SYSTEM SEALED // STANDBY PROTOCOL ]</div>
+      <div class="prelaunch-title">REAWAKEN</div>
+      <div class="prelaunch-countdown" id="prelaunchCountdown">--d --h --m --s</div>
+      <div class="prelaunch-sub">UNLOCKS JANUARY 1, 2027 · 00:00:00</div>
+
+      <div id="prelaunchQuestStage" class="prelaunch-quest-panel">
+        <div class="prelaunch-quest-head">
+          <span>JAN 1ST QUEST STAGING</span>
+          <span class="pill" id="prelaunchQuestCount">0 QUEUED</span>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label class="field-lbl">START</label>
+            <input id="plqStart" type="time" value="07:00" oninput="updatePrelaunchDur()" />
+          </div>
+          <div>
+            <label class="field-lbl">END</label>
+            <input id="plqEnd" type="time" value="08:30" oninput="updatePrelaunchDur()" />
+          </div>
+          <div>
+            <label class="field-lbl">DURATION</label>
+            <input id="plqDur" type="text" value="1.50h" readonly />
+          </div>
+        </div>
+        <div class="form-grid-2" style="margin-bottom:8px;">
+          <div>
+            <label class="field-lbl">QUEST TITLE</label>
+            <input id="plqTitle" type="text" placeholder="e.g. Combined Maths Past Paper" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" class="sl-btn cyan" style="width:100%;height:35px;" onclick="addPrelaunchJan1Quest()">+ ADD JAN 1 QUEST</button>
+          </div>
+        </div>
+        <div class="prelaunch-quest-list" id="prelaunchQuestList">
+          <div class="muted" style="padding:8px 4px;">No Jan 1st quests queued yet.</div>
+        </div>
+      </div>
+
+      <div id="prelaunchEnterWrap">
+        <button type="button" class="prelaunch-enter-btn" onclick="enterPrelaunchSeal()">ENTER &amp; SEAL UNTIL JAN 1</button>
+      </div>
+      <div id="prelaunchSealedWrap" class="hidden">
+        <div class="note-box ok" style="max-width:520px;margin:14px auto 6px;text-align:center;">
+          SYSTEM SEALED. Your Jan 1st quests are saved and will load automatically at 00:00:00.
+        </div>
+        <button type="button" class="prelaunch-reopen-btn" onclick="reopenPrelaunchQuests()">EDIT JAN 1ST QUESTS</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- Cloud Sync Modal (PC <-> Phone) -->
   <div id="syncModal" class="sl-big-overlay" onclick="if(event.target===this)closeSyncModal()">
@@ -607,6 +767,72 @@
           <button type="button" class="sl-btn" onclick="pullCloudState(true)">PULL NOW</button>
         </div>
         <button type="button" class="sl-btn" onclick="closeSyncModal()">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day History / Date Filter Modal -->
+  <div id="historyModal" class="sl-big-overlay" onclick="if(event.target===this)closeHistoryModal()">
+    <div class="sl-big-window" style="width:min(760px,95vw);text-align:left;max-height:88vh;overflow-y:auto;">
+      <div style="text-align:center;">
+        <div class="sl-big-header">SYSTEM // DAY ARCHIVE &amp; FILTER</div>
+      </div>
+      <div class="form-grid-2" style="align-items:end;margin-bottom:10px;">
+        <div>
+          <label class="field-lbl">SELECT DATE</label>
+          <input id="histDateInput" type="date" value="2027-01-01" onchange="renderHistoryModal()" />
+        </div>
+        <div class="btn-row" style="height:35px;">
+          <button type="button" class="sl-btn cyan" onclick="setHistoryDate('2027-01-01')">JAN 1, 2027</button>
+          <button type="button" class="sl-btn" onclick="setHistoryDate(getTodayStr())">TODAY</button>
+          <button type="button" class="sl-btn" onclick="closeHistoryModal()">CLOSE</button>
+        </div>
+      </div>
+      <div id="histSummaryBox" class="note-box">Select a date to view all logged activity.</div>
+
+      <div class="panel-head" style="margin-top:12px;">
+        <div class="sl-header-box">DAILY QUESTS &amp; BLOCKS</div>
+        <span class="pill" id="histDqCount">0</span>
+      </div>
+      <div class="table-wrap" style="margin-top:4px;">
+        <table>
+          <thead><tr><th>Range</th><th>Quest</th><th>Type</th><th>Hrs</th><th>Status</th></tr></thead>
+          <tbody id="histDqBody"><tr><td colspan="5" class="muted">None</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="panel-head" style="margin-top:14px;">
+        <div class="sl-header-box">CLASS PAPERS</div>
+        <span class="pill" id="histCpCount">0</span>
+      </div>
+      <div class="table-wrap" style="margin-top:4px;">
+        <table>
+          <thead><tr><th>Subject</th><th>Paper</th><th>Time</th><th>Marks</th><th>XP</th></tr></thead>
+          <tbody id="histCpBody"><tr><td colspan="5" class="muted">None</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="panel-head" style="margin-top:14px;">
+        <div class="sl-header-box">SLEEP / WAKE-UP CHECK-INS</div>
+        <span class="pill" id="histSleepCount">0</span>
+      </div>
+      <div class="table-wrap" style="margin-top:4px;">
+        <table>
+          <thead><tr><th>Date</th><th>Target</th><th>XP</th></tr></thead>
+          <tbody id="histSleepBody"><tr><td colspan="3" class="muted">None</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="panel-head" style="margin-top:14px;">
+        <div class="sl-header-box">MCQ SETS &amp; QUEST LOG (ALL-TIME)</div>
+        <span class="pill purple" id="histLogCount">0</span>
+      </div>
+      <div class="muted" style="margin-bottom:4px;">MCQ sets and XP quest logs do not store individual dates in this build, so recent entries are shown for reference:</div>
+      <div class="table-wrap" style="margin-top:4px;">
+        <table>
+          <thead><tr><th>Source</th><th>Detail</th><th>Value</th></tr></thead>
+          <tbody id="histRefBody"><tr><td colspan="3" class="muted">None</td></tr></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -674,6 +900,7 @@
     </div>
   </div>
 
+  
   <div class="app-shell">
     <!-- TOP BAR -->
     <header class="top-bar">
@@ -684,6 +911,7 @@
       <div class="btn-row">
         <button type="button" class="sl-btn cyan" id="btnSound" onclick="toggleSound()">SFX: ON</button>
         <button type="button" class="sl-btn cyan" id="btnSync" onclick="openSyncModal()">SYNC</button>
+        <button type="button" class="sl-btn cyan" id="btnHistory" onclick="openHistoryModal()">HISTORY</button>
         <button type="button" class="sl-btn" onclick="openBriefing()">BRIEFING</button>
         <button type="button" class="sl-btn" onclick="exportJson()">EXPORT JSON</button>
         <button type="button" class="sl-btn" onclick="document.getElementById('importFile').click()">IMPORT JSON</button>
@@ -694,7 +922,7 @@
     <!-- SOLO LEVELING SECRET QUEST HEADER -->
     <div class="secret-quest-banner" role="region" aria-label="Secret Quest">
       <div class="secret-quest-title">[ The Secret Quest : <em>“Courage of the Weak”</em> ]</div>
-      <div class="secret-quest-meta">SYSTEM // HIDDEN OBJECTIVE ACTIVE</div>
+      <div class="secret-quest-meta" id="systemGateBadge">SYSTEM // STANDBY UNTIL JAN 1, 2027</div>
     </div>
 
     <!-- ROW 1: PANEL A (STATUS) + PANEL B (MARKS GRAPH) -->
@@ -904,6 +1132,7 @@
               <select id="dqRecovery" onchange="updateAutoDuration()">
                 <option value="no">Normal Study Block</option>
                 <option value="yes">Yes — Recovery (e.g. 12 AM–4 AM)</option>
+                <option value="extra">Extra — Non-Study Reminder (e.g. Salon / Errand)</option>
               </select>
             </div>
           </div>
@@ -1003,6 +1232,7 @@
       lastSyncedAt: "",
       updatedAt: 0,
       lastWakeDate: "",
+      prelaunchSealed: false,
       matrix: makeEmptyMatrix(),
       classPapers: [],
       mcqSets: [],
@@ -1055,6 +1285,72 @@
       return `${base}/reawaken_os/${key}.json`;
     }
 
+
+    function openHistoryModal() {
+      const inp = document.getElementById("histDateInput");
+      if (inp && !inp.value) {
+        inp.value = state.dailyQuests.some(q => q.day === "2027-01-01") ? "2027-01-01" : getTodayStr();
+      }
+      renderHistoryModal();
+      document.getElementById("historyModal").classList.add("show");
+    }
+
+    function closeHistoryModal() {
+      document.getElementById("historyModal").classList.remove("show");
+    }
+
+    function setHistoryDate(d) {
+      const inp = document.getElementById("histDateInput");
+      if (inp) inp.value = d;
+      renderHistoryModal();
+    }
+
+    function renderHistoryModal() {
+      const dateVal = document.getElementById("histDateInput")?.value || "2027-01-01";
+      const dqs = state.dailyQuests.filter(q => q.day === dateVal);
+      const cps = state.classPapers.filter(p => p.date === dateVal);
+      const sleeps = state.sleepLogs.filter(s => s.date === dateVal);
+
+      const studyHrs = dqs.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
+      const extraHrs = dqs.reduce((a, b) => a + (b.recovery === "extra" ? Number(b.rawHours ?? b.hours ?? 0) : 0), 0);
+      const doneCount = dqs.filter(q => q.done).length;
+
+      const summary = document.getElementById("histSummaryBox");
+      if (summary) {
+        summary.className = dqs.length || cps.length || sleeps.length ? "note-box ok" : "note-box";
+        summary.textContent = `${dateVal} — Quests: ${doneCount}/${dqs.length} done · Study: ${studyHrs.toFixed(2)}h · Extra: ${extraHrs.toFixed(2)}h · Class Papers: ${cps.length} · Wake-Ups: ${sleeps.length}`;
+      }
+
+      document.getElementById("histDqCount").textContent = String(dqs.length);
+      document.getElementById("histDqBody").innerHTML = dqs.length
+        ? dqs.map(q => {
+            const isExtra = q.recovery === "extra";
+            const typeLbl = isExtra ? "EXTRA (NO STUDY)" : (q.recovery === "yes" ? "RECOVERY" : "NORMAL");
+            const hrsLbl = isExtra ? `0.00h (${Number(q.rawHours ?? 0).toFixed(2)}h)` : `${Number(q.hours || 0).toFixed(2)}h`;
+            return `<tr><td>${esc(q.range)}</td><td>${esc(q.quest)}</td><td>${typeLbl}</td><td>${hrsLbl}</td><td>${q.done ? "DONE" : "PENDING"}</td></tr>`;
+          }).join("")
+        : '<tr><td colspan="5" class="muted">No daily quests logged on this date.</td></tr>';
+
+      document.getElementById("histCpCount").textContent = String(cps.length);
+      document.getElementById("histCpBody").innerHTML = cps.length
+        ? cps.map(p => `<tr><td>${esc(p.subject)}</td><td>${esc(p.name)}</td><td>${esc(p.time)}</td><td>${p.marks}%</td><td style="color:var(--green-stat)">+${p.xp}</td></tr>`).join("")
+        : '<tr><td colspan="5" class="muted">No class papers logged on this date.</td></tr>';
+
+      document.getElementById("histSleepCount").textContent = String(sleeps.length);
+      document.getElementById("histSleepBody").innerHTML = sleeps.length
+        ? sleeps.map(s => `<tr><td>${esc(s.date)}</td><td>${esc(s.target)}</td><td style="color:var(--green-stat)">+15</td></tr>`).join("")
+        : '<tr><td colspan="3" class="muted">No wake-up check-ins on this date.</td></tr>';
+
+      const refRows = [
+        ...state.mcqSets.slice(0, 8).map(m => ({ src: "MCQ", detail: `${m.subject} (${m.correct}/${m.total})`, val: `${m.pct}%` })),
+        ...state.questLog.slice(0, 8).map(l => ({ src: "XP LOG", detail: l.event, val: `+${l.xp} XP` }))
+      ];
+      document.getElementById("histLogCount").textContent = String(refRows.length);
+      document.getElementById("histRefBody").innerHTML = refRows.length
+        ? refRows.map(r => `<tr><td>${esc(r.src)}</td><td>${esc(r.detail)}</td><td>${esc(r.val)}</td></tr>`).join("")
+        : '<tr><td colspan="3" class="muted">No MCQ or XP log entries yet.</td></tr>';
+    }
+
     function openSyncModal() {
       document.getElementById("syncUrlInput").value = state.cloudUrl || "";
       document.getElementById("syncKeyInput").value = state.cloudKey || "default";
@@ -1073,7 +1369,20 @@
       state.cloudKey = (document.getElementById("syncKeyInput").value || "default").trim() || "default";
       state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateSyncBtnLabel();
+  
+    function resetPreLaunchXpIfNeeded() {
+      if (!isSystemActive() && !state.preLaunchResetDone) {
+        state.xp = 0;
+        state.hp = 100;
+        state.maxHp = 100;
+        state.brainDrain = 0;
+        state.questLog = [];
+        state.preLaunchResetDone = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+    }
+    resetPreLaunchXpIfNeeded();
+    updateSyncBtnLabel();
       if (!state.cloudUrl) {
         showBigModal("SYNC // CLEARED", ["Cloud URL removed. Using local browser storage only."], false);
         return;
@@ -1264,7 +1573,17 @@
       return 50;
     }
 
+    const SYSTEM_START_MS = new Date("2027-01-01T00:00:00").getTime();
+
+    function isSystemActive() {
+      return Date.now() >= SYSTEM_START_MS;
+    }
+
     function addXp(amount, label) {
+      if (!isSystemActive()) {
+        saveState();
+        return;
+      }
       state.xp += amount;
       state.questLog.unshift({ event: label, xp: amount });
       saveState();
@@ -1288,10 +1607,126 @@
       return `${d}d ${pad(h)}h ${pad(m)}m ${pad(sec)}s`;
     }
 
+    function syncPrelaunchLock() {
+      const active = isSystemActive();
+      const overlay = document.getElementById("prelaunchLockOverlay");
+      const shell = document.querySelector(".app-shell");
+      const countdownEl = document.getElementById("prelaunchCountdown");
+      if (countdownEl) countdownEl.textContent = formatCountdown("2027-01-01T00:00:00");
+      if (!active && state.prelaunchSealed && !state.jan1Migrated) {
+        migratePrelaunchQuestsToJan1();
+      }
+      if (overlay) overlay.classList.toggle("show", !active);
+      if (shell) shell.classList.toggle("hidden", !active);
+      const stage = document.getElementById("prelaunchQuestStage");
+      const enterWrap = document.getElementById("prelaunchEnterWrap");
+      const sealedWrap = document.getElementById("prelaunchSealedWrap");
+      const sealed = Boolean(state.prelaunchSealed);
+      if (stage) stage.classList.toggle("hidden", sealed);
+      if (enterWrap) enterWrap.classList.toggle("hidden", sealed);
+      if (sealedWrap) sealedWrap.classList.toggle("hidden", !sealed);
+      document.documentElement.style.overflow = active ? "" : "hidden";
+      document.body.style.overflow = active ? "" : "hidden";
+      return active;
+    }
+
+    function updatePrelaunchDur() {
+      const s = parseTimeToMins(document.getElementById("plqStart")?.value);
+      const e = parseTimeToMins(document.getElementById("plqEnd")?.value);
+      const out = document.getElementById("plqDur");
+      if (!out) return;
+      if (s === null || e === null) { out.value = "0.00h"; return; }
+      let diff = e - s;
+      if (diff <= 0) diff += 1440;
+      out.value = (diff / 60).toFixed(2) + "h";
+    }
+
+    function getJan1Quests() {
+      return state.dailyQuests.filter(q => q.day === "2027-01-01");
+    }
+
+    function renderPrelaunchQuests() {
+      updatePrelaunchDur();
+      const listEl = document.getElementById("prelaunchQuestList");
+      const countEl = document.getElementById("prelaunchQuestCount");
+      if (!listEl || !countEl) return;
+      const items = state.dailyQuests
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => q.day === "2027-01-01");
+      countEl.textContent = `${items.length} QUEUED`;
+      if (!items.length) {
+        listEl.innerHTML = '<div class="muted" style="padding:8px 4px;">No Jan 1st quests queued yet.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(({ q, idx }) => `
+        <div class="prelaunch-quest-item">
+          <div>
+            <strong>${esc(q.quest)}</strong>
+            <span class="muted"> · ${esc(q.range)} (${Number(q.hours || 0).toFixed(2)}h)</span>
+          </div>
+          <button type="button" class="sl-btn danger" onclick="removePrelaunchQuest(${idx})">DEL</button>
+        </div>
+      `).join("");
+    }
+
+    function addPrelaunchJan1Quest() {
+      const startStr = document.getElementById("plqStart").value || "07:00";
+      const endStr = document.getElementById("plqEnd").value || "08:30";
+      const s = parseTimeToMins(startStr);
+      const e = parseTimeToMins(endStr);
+      let diff = (s !== null && e !== null) ? (e - s) : 90;
+      if (diff <= 0) diff += 1440;
+      const hours = Number((diff / 60).toFixed(2));
+      const title = document.getElementById("plqTitle").value.trim() || "Jan 1st Study Block";
+      state.dailyQuests.unshift({
+        day: "2027-01-01",
+        startTime: startStr,
+        endTime: endStr,
+        range: `${startStr} - ${endStr}`,
+        hours,
+        quest: title,
+        recovery: "no",
+        done: false,
+        xpAwarded: false
+      });
+      document.getElementById("plqStart").value = endStr;
+      document.getElementById("plqTitle").value = "";
+      saveState();
+      renderPrelaunchQuests();
+    }
+
+    function removePrelaunchQuest(idx) {
+      state.dailyQuests.splice(idx, 1);
+      saveState();
+      renderPrelaunchQuests();
+    }
+
+    function migratePrelaunchQuestsToJan1() {
+      state.jan1Migrated = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function enterPrelaunchSeal() {
+      state.prelaunchSealed = true;
+      saveState();
+      syncPrelaunchLock();
+    }
+
+    function reopenPrelaunchQuests() {
+      state.prelaunchSealed = false;
+      saveState();
+      renderPrelaunchQuests();
+      syncPrelaunchLock();
+    }
+
     function updateClocks() {
-      document.getElementById("jan1Clock").textContent = formatCountdown("2027-01-01T00:00:00");
-      document.getElementById("aprilClock").textContent = formatCountdown("2027-04-01T00:00:00");
-      document.getElementById("alClock").textContent = formatCountdown("2027-08-08T00:00:00");
+      const jan1El = document.getElementById("jan1Clock");
+      const aprEl = document.getElementById("aprilClock");
+      const alEl = document.getElementById("alClock");
+      if (jan1El) jan1El.textContent = formatCountdown("2027-01-01T00:00:00");
+      if (aprEl) aprEl.textContent = formatCountdown("2027-04-01T00:00:00");
+      if (alEl) alEl.textContent = formatCountdown("2027-08-08T00:00:00");
+      syncPrelaunchLock();
     }
 
     function setMatrixSubject(subj, btn) {
@@ -1327,11 +1762,16 @@
       const savedYear = modalYear;
       closePaperModal();
       if (next > prev && e.marks !== "") {
-        const xp = calcXpFromMarks(e.marks);
-        state.brainDrain = (Number(state.brainDrain) || 0) + 15;
-        state.hp = Math.max(0, (Number(state.hp) || 100) - 15);
-        addXp(xp, `${savedYear} ${activeMatrixSubj} (${e.marks}%)`);
-        showBigModal("SYSTEM // LOGGED", [`${savedYear} ${activeMatrixSubj} saved (${next}/3, ${e.marks}%).`, `+${xp} XP acquired.`, "Past paper drained -15 Brain Power."], false);
+        if (!isSystemActive()) {
+          saveState();
+          showBigModal("SYSTEM // STANDBY", [`${savedYear} ${activeMatrixSubj} saved (${next}/3, ${e.marks}%).`, "XP & stat changes are locked until Jan 1, 2027."], false);
+        } else {
+          const xp = calcXpFromMarks(e.marks);
+          state.brainDrain = (Number(state.brainDrain) || 0) + 15;
+          state.hp = Math.max(0, (Number(state.hp) || 100) - 15);
+          addXp(xp, `${savedYear} ${activeMatrixSubj} (${e.marks}%)`);
+          showBigModal("SYSTEM // LOGGED", [`${savedYear} ${activeMatrixSubj} saved (${next}/3, ${e.marks}%).`, `+${xp} XP acquired.`, "Past paper drained -15 Brain Power."], false);
+        }
       } else {
         saveState();
         playSFX("tick");
@@ -1365,10 +1805,15 @@
       document.getElementById("cpName").value = "";
       document.getElementById("cpTime").value = "";
       document.getElementById("cpMarks").value = "";
-      state.brainDrain = (Number(state.brainDrain) || 0) + 12;
-      state.hp = Math.max(0, (Number(state.hp) || 100) - 12);
-      addXp(xp, `Class Paper: ${name} (${marks}%)`);
-      showBigModal("SYSTEM // CLASS PAPER", [`${name} logged (${marks}%, ${time}).`, `+${xp} XP acquired.`, "Doing paper drained -12 Brain Power."], false);
+      if (!isSystemActive()) {
+        saveState();
+        showBigModal("SYSTEM // STANDBY", [`${name} logged (${marks}%, ${time}).`, "XP & stat changes are locked until Jan 1, 2027."], false);
+      } else {
+        state.brainDrain = (Number(state.brainDrain) || 0) + 12;
+        state.hp = Math.max(0, (Number(state.hp) || 100) - 12);
+        addXp(xp, `Class Paper: ${name} (${marks}%)`);
+        showBigModal("SYSTEM // CLASS PAPER", [`${name} logged (${marks}%, ${time}).`, `+${xp} XP acquired.`, "Doing paper drained -12 Brain Power."], false);
+      }
     }
 
     function logMcq() {
@@ -1377,19 +1822,24 @@
       const total = Math.max(1, Number(document.getElementById("mcqTotal").value || 1));
       const pct = Math.round((correct / total) * 100);
       state.mcqSets.unshift({ subject, correct, total, pct });
-      let boostMsg = "";
-      if (pct >= 85) {
-        const prevMax = Number(state.maxHp) || 100;
-        const nextMax = Math.min(300, prevMax + 15);
-        const gained = nextMax - prevMax;
-        state.maxHp = nextMax;
-        state.hp = Math.min(nextMax, (Number(state.hp) || 100) + gained);
-        if (gained > 0) boostMsg = `Max Brain Power permanently boosted +${gained} (now ${nextMax}).`;
+      if (!isSystemActive()) {
+        saveState();
+        showBigModal("SYSTEM // STANDBY", [`${subject}: ${correct}/${total} (${pct}%).`, "XP & stat changes are locked until Jan 1, 2027."], false);
+      } else {
+        let boostMsg = "";
+        if (pct >= 85) {
+          const prevMax = Number(state.maxHp) || 100;
+          const nextMax = Math.min(300, prevMax + 15);
+          const gained = nextMax - prevMax;
+          state.maxHp = nextMax;
+          state.hp = Math.min(nextMax, (Number(state.hp) || 100) + gained);
+          if (gained > 0) boostMsg = `Max Brain Power permanently boosted +${gained} (now ${nextMax}).`;
+        }
+        addXp(40, `MCQ Set: ${subject} (${correct}/${total})`);
+        const lines = [`${subject}: ${correct}/${total} (${pct}%).`, "+40 XP acquired."];
+        if (boostMsg) lines.push(boostMsg);
+        showBigModal("SYSTEM // MCQ LOGGED", lines, false);
       }
-      addXp(40, `MCQ Set: ${subject} (${correct}/${total})`);
-      const lines = [`${subject}: ${correct}/${total} (${pct}%).`, "+40 XP acquired."];
-      if (boostMsg) lines.push(boostMsg);
-      showBigModal("SYSTEM // MCQ LOGGED", lines, false);
     }
 
     /* Auto Duration Calculator (Morning -> Night, e.g. 11:30 -> 12:40 = 1h 10m / 1.17h) */
@@ -1435,7 +1885,8 @@
       const hours = dur.hours > 0 ? dur.hours : 0;
       const quest = document.getElementById("dqQuest").value.trim() || "Study Block";
       const recovery = document.getElementById("dqRecovery").value;
-      state.dailyQuests.unshift({ day, startTime: startStr, endTime: endStr, range, hours, quest, recovery, done: false });
+      const studyHours = recovery === "extra" ? 0 : hours;
+      state.dailyQuests.unshift({ day, startTime: startStr, endTime: endStr, range, hours: studyHours, rawHours: hours, quest, recovery, done: false, xpAwarded: false });
       document.getElementById("dqStart").value = endStr;
       document.getElementById("dqQuest").value = "";
       updateAutoDuration();
@@ -1461,9 +1912,14 @@
       const target = document.getElementById("sleepWeek").value;
       const date = document.getElementById("sleepDate").value;
       state.sleepLogs.unshift({ date, target });
-      const wXp = getDecayedXp(15, "sleep");
-      addXp(wXp, `Wake-up check-in (${target})`);
-      showBigModal("SYSTEM // WAKE-UP", [`Checked in for ${target}.`, `+${wXp} XP acquired.`], false);
+      if (!isSystemActive()) {
+        saveState();
+        showBigModal("SYSTEM // STANDBY", [`Checked in for ${target}.`, "XP is locked until Jan 1, 2027."], false);
+      } else {
+        const wXp = getDecayedXp(15, "sleep");
+        addXp(wXp, `Wake-up check-in (${target})`);
+        showBigModal("SYSTEM // WAKE-UP", [`Checked in for ${target}.`, `+${wXp} XP acquired.`], false);
+      }
     }
 
     function addExtraClass() {
@@ -1504,6 +1960,30 @@
         ctx.fillText(v + "%", 4, y + 4);
       });
 
+      // Reference / ratio lines (matching screenshot 2 style)
+      const drawRefLine = (pct, label, color) => {
+        const y = padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.font = "10px Share Tech Mono, monospace";
+        ctx.fillText(label, W - padR - ctx.measureText(label).width - 4, y - 4);
+        ctx.restore();
+      };
+
+      if (activeGraphMode === "class" || activeGraphMode === "past") {
+        drawRefLine(90, "90+ TARGET", "#fbbf24");
+      } else {
+        drawRefLine(90, "45+/50 (90%) TARGET", "#fbbf24");
+      }
+
       const colors = { "Combined Maths": "#b829ff", "Physics": "#38bdf8", "Chemistry": "#4ade80" };
       const series = { "Combined Maths": [], "Physics": [], "Chemistry": [] };
       if (activeGraphMode === "class") {
@@ -1524,9 +2004,11 @@
         ctx.fillText("Log papers to plot marks trend.", padL + 16, H / 2);
         return;
       }
+      const targetPct = 90;
       SUBJECTS.forEach(s => {
         const pts = series[s];
         if (!pts.length) return;
+        ctx.save();
         ctx.strokeStyle = colors[s];
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -1536,6 +2018,40 @@
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
+
+        // Glowing dots when a score passes/meets the boundary (90+ / 45+ MCQ)
+        pts.forEach((v, i) => {
+          const clamped = Math.max(0, Math.min(100, Number(v) || 0));
+          if (clamped < targetPct) return;
+          const x = padL + (pts.length === 1 ? plotW / 2 : (i / Math.max(1, maxLen - 1)) * plotW);
+          const y = padT + plotH - (clamped / 100) * plotH;
+
+          // Outer aura
+          const grad = ctx.createRadialGradient(x, y, 1, x, y, 13);
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.35, colors[s]);
+          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, 13, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crisp glowing core + halo ring
+          ctx.shadowColor = colors[s];
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = colors[s];
+          ctx.beginPath();
+          ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        });
+        ctx.restore();
       });
     }
 
@@ -1637,7 +2153,7 @@
     }
 
     function getStreakDecayMultiplier(baseType) {
-      const count = baseType === "sleep" ? state.sleepLogs.length : state.dailyQuests.filter(q => q.done).length;
+      const count = baseType === "sleep" ? state.sleepLogs.length : state.dailyQuests.filter(q => q.done && (!q.day || q.day >= "2027-01-01")).length;
       const steps = Math.floor(count / 14);
       return Math.max(0.35, Math.pow(0.86, steps));
     }
@@ -1748,6 +2264,8 @@
       const rankInfo = determineConsecutiveRank();
       const rank = rankInfo.rank;
 
+      const gateBadge = document.getElementById("systemGateBadge");
+      if (gateBadge) gateBadge.textContent = isSystemActive() ? "SYSTEM // HIDDEN OBJECTIVE ACTIVE" : "SYSTEM // STANDBY UNTIL JAN 1, 2027 (XP LOCKED)";
       document.getElementById("hudLevel").textContent = level;
       document.getElementById("hudRank").textContent = rank;
       const reqEl = document.getElementById("hudRankReq");
@@ -1763,8 +2281,9 @@
       }
       const currentHp = Math.max(0, Math.min(effectiveMaxHp, Number(state.hp) ?? effectiveMaxHp));
       const mcqBonusMax = Math.max(0, effectiveMaxHp - rankBaseMaxHp);
-      const totalWorkHrs = state.dailyQuests.reduce((a, b) => a + Number(b.hours || 0), 0);
-      document.getElementById("hudWorkHours").textContent = `WORK HRS: ${totalWorkHrs.toFixed(1)}h TOTAL`;
+      const totalWorkHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
+      const totalExtraHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? Number(b.rawHours ?? b.hours ?? 0) : 0), 0);
+      document.getElementById("hudWorkHours").textContent = `WORK HRS: ${totalWorkHrs.toFixed(1)}h TOTAL${totalExtraHrs > 0 ? ` · EXTRA: ${totalExtraHrs.toFixed(1)}h` : ""}`;
       document.getElementById("hudMcqBoost").textContent = `MCQ MAX HP BONUS: +${mcqBonusMax}`;
       document.getElementById("hpText").textContent = `${currentHp} / ${effectiveMaxHp}`;
       document.getElementById("hpBar").style.width = `${Math.min(100, (currentHp / effectiveMaxHp) * 100)}%`;
@@ -1785,18 +2304,26 @@
         ? state.mcqSets.map((m, i) => `<tr><td>${esc(m.subject)}</td><td>${m.correct}/${m.total}</td><td>${m.pct}%</td><td><button type="button" class="sl-btn danger" data-del-mcq="${i}">DEL</button></td></tr>`).join("")
         : '<tr><td colspan="4" class="muted">No MCQ sets logged yet.</td></tr>';
 
-      const totalHrs = state.dailyQuests.reduce((a, b) => a + Number(b.hours || 0), 0);
+      const totalHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
       const alertBox = document.getElementById("dailyAlertBox");
+      const extraSuffix = totalExtraHrs > 0 ? ` (${totalExtraHrs.toFixed(1)}h extra non-study logged)` : "";
       if (totalHrs < 13) {
         const rem = (13 - totalHrs).toFixed(1);
         alertBox.className = "note-box";
-        alertBox.textContent = `Logged: ${totalHrs.toFixed(1)}h / 13.0h — ${rem}h left (rollover grants ${rem}h next day if incomplete before midnight).`;
+        alertBox.textContent = `Logged: ${totalHrs.toFixed(1)}h / 13.0h — ${rem}h left (rollover grants ${rem}h next day if incomplete before midnight).${extraSuffix}`;
       } else {
         alertBox.className = "note-box ok";
-        alertBox.textContent = `13.0h target met! Logged: ${totalHrs.toFixed(1)}h today.`;
+        alertBox.textContent = `13.0h target met! Logged: ${totalHrs.toFixed(1)}h today.${extraSuffix}`;
       }
       document.getElementById("dailyBody").innerHTML = state.dailyQuests.length
-        ? state.dailyQuests.map((q, i) => `<tr><td><input type="checkbox" data-chk-dq="${i}" ${q.done ? "checked" : ""} /></td><td>${esc(q.day)} ${esc(q.range)}${q.recovery === "yes" ? " (Same-day)" : ""}</td><td style="${q.done ? "text-decoration:line-through;opacity:0.6" : ""}">${esc(q.quest)}</td><td>${Number(q.hours || 0).toFixed(2)}h</td><td><button type="button" class="sl-btn danger" data-del-dq="${i}">DEL</button></td></tr>`).join("")
+        ? state.dailyQuests.map((q, i) => {
+            const isExtra = q.recovery === "extra";
+            const tag = isExtra ? " [EXTRA · NO STUDY]" : (q.recovery === "yes" ? " (Same-day)" : "");
+            const hrsLabel = isExtra
+              ? `<span style="color:var(--amber-warn)">0.00h (${Number(q.rawHours ?? 0).toFixed(2)}h extra)</span>`
+              : `${Number(q.hours || 0).toFixed(2)}h`;
+            return `<tr><td><input type="checkbox" data-chk-dq="${i}" ${q.done ? "checked" : ""} /></td><td>${esc(q.day)} ${esc(q.range)}${esc(tag)}${q.day && q.day < "2027-01-01" ? " · NO XP (PRE-JAN 1)" : ""}</td><td style="${q.done ? "text-decoration:line-through;opacity:0.6" : ""}">${esc(q.quest)}</td><td>${hrsLabel}</td><td><button type="button" class="sl-btn danger" data-del-dq="${i}">DEL</button></td></tr>`;
+          }).join("")
         : '<tr><td colspan="5" class="muted">No daily quest blocks added yet.</td></tr>';
 
       document.getElementById("sleepBody").innerHTML = state.sleepLogs.length
@@ -1834,12 +2361,23 @@
       else if (e.target.dataset.delEx !== undefined) state.extraClasses.splice(Number(e.target.dataset.delEx), 1);
       else if (e.target.dataset.chkDq !== undefined) {
         const idx = Number(e.target.dataset.chkDq);
-        state.dailyQuests[idx].done = e.target.checked;
+        const q = state.dailyQuests[idx];
+        q.done = e.target.checked;
         if (e.target.checked) {
           playSFX("tick");
-          const dXp = getDecayedXp(25, "daily");
-          addXp(dXp, `Daily Quest: ${state.dailyQuests[idx].quest}`);
-          return;
+          const qDate = String(q.day || "");
+          const isBeforeJan1 = !isSystemActive() || (qDate && qDate < "2027-01-01");
+          if (isBeforeJan1) {
+            q.xpAwarded = false;
+            saveState();
+            return;
+          }
+          if (!q.xpAwarded) {
+            const dXp = getDecayedXp(25, "daily");
+            q.xpAwarded = true;
+            addXp(dXp, `Daily Quest: ${q.quest}`);
+            return;
+          }
         }
       } else return;
       saveState();
@@ -1884,10 +2422,11 @@
       setInterval(() => pullCloudState(false), 30000);
     }
     renderAll();
+    renderPrelaunchQuests();
     updateAutoDuration();
     updateClocks();
     setInterval(updateClocks, 1000);
-    setTimeout(openWakeModalIfNeeded, 350);
+    if (syncPrelaunchLock()) setTimeout(openWakeModalIfNeeded, 350);
   </script>
 </body>
 </html>
