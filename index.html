@@ -1477,10 +1477,28 @@
           <button type="button" class="sl-btn" data-dtab="powers">POWERS</button>
           <button type="button" class="sl-btn" data-dtab="extra">EXTRA CLASSES</button>
         </div>
-
+        
+<section class="panel" id="weeklyQuestPanel" style="margin-bottom:10px;">
+  <div class="panel-title">WEEKLY QUESTS</div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+    <select id="wqDay">
+      <option value="Monday">Monday</option>
+      <option value="Tuesday">Tuesday</option>
+      <option value="Wednesday">Wednesday</option>
+      <option value="Thursday">Thursday</option>
+      <option value="Friday">Friday</option>
+      <option value="Saturday">Saturday</option>
+      <option value="Sunday">Sunday</option>
+    </select>
+    <input id="wqTitle" type="text" placeholder="Weekly task (e.g., Physics past paper review)" />
+    <button type="button" class="sl-btn" id="addWeeklyQuestBtn">ADD WEEKLY</button>
+  </div>
+  <div id="weeklyQuestBody"></div>
+</section>
         <!-- D1: Daily Quest (13h + Auto Dual-Clock Duration + Midnight Penalty) -->
         <div class="d-panel" data-dpanel="daily">
           <div id="dailyAlertBox" class="note-box">Logged: 0.0h / 13.0h — 13.0h left today.</div>
+          <div id="weeklyDueBanner" class="note-box" style="display:none; margin-top:8px; margin-bottom:10px;"></div>
           <div class="form-grid-3">
             <div><label class="field-lbl">DAY</label><input id="dqDay" type="date" value="2026-12-27" /></div>
             <div>
