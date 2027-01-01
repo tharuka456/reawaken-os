@@ -2667,9 +2667,7 @@
       }
       const currentHp = Math.max(0, Math.min(effectiveMaxHp, Number(state.hp) ?? effectiveMaxHp));
       const mcqBonusMax = Math.max(0, effectiveMaxHp - rankBaseMaxHp);
-      const totalWorkHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
-      const totalExtraHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? Number(b.rawHours ?? b.hours ?? 0) : 0), 0);
-      document.getElementById("hudWorkHours").textContent = `WORK HRS: ${totalWorkHrs.toFixed(1)}h TOTAL${totalExtraHrs > 0 ? ` · EXTRA: ${totalExtraHrs.toFixed(1)}h` : ""}`;
+      
       document.getElementById("hudMcqBoost").textContent = `MCQ MAX HP BONUS: +${mcqBonusMax}`;
       document.getElementById("hpText").textContent = `${currentHp} / ${effectiveMaxHp}`;
       document.getElementById("hpBar").style.width = `${Math.min(100, (currentHp / effectiveMaxHp) * 100)}%`;
@@ -2678,6 +2676,10 @@
       document.getElementById("xpText").textContent = `${xpInLevel} / ${lvlInfo.needed}`;
       document.getElementById("xpBar").style.width = `${Math.min(100, (xpInLevel / lvlInfo.needed) * 100)}%`;
       document.getElementById("paperCounter").textContent = `[ ${passes} / 243 ]`;
+      const doneHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery !== "extra" && b.done ? Number(b.hours || 0) : 0), 0);
+const totalWorkHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
+const totalExtraHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? Number(b.rawHours ?? b.hours ?? 0) : 0), 0);
+document.getElementById("hudWorkHours").textContent = `WORK HRS: ${doneHrs.toFixed(1)}h / ${totalWorkHrs.toFixed(1)}h DONE${totalExtraHrs > 0 ? ` · EXTRA: ${totalExtraHrs.toFixed(1)}h` : ""}`;
 
       renderMatrix();
       renderGraph();
