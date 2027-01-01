@@ -1476,29 +1476,14 @@
           <button type="button" class="sl-btn" data-dtab="quest-log">QUEST LOG</button>
           <button type="button" class="sl-btn" data-dtab="powers">POWERS</button>
           <button type="button" class="sl-btn" data-dtab="extra">EXTRA CLASSES</button>
+          <button type="button" class="tab-btn" data-dtab="weekly">WEEKLY QUESTS</button>
         </div>
         
-<section class="panel" id="weeklyQuestPanel" style="margin-bottom:10px;">
-  <div class="panel-title">WEEKLY QUESTS</div>
-  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-    <select id="wqDay">
-      <option value="Monday">Monday</option>
-      <option value="Tuesday">Tuesday</option>
-      <option value="Wednesday">Wednesday</option>
-      <option value="Thursday">Thursday</option>
-      <option value="Friday">Friday</option>
-      <option value="Saturday">Saturday</option>
-      <option value="Sunday">Sunday</option>
-    </select>
-    <input id="wqTitle" type="text" placeholder="Weekly task (e.g., Physics past paper review)" />
-    <button type="button" class="sl-btn" id="addWeeklyQuestBtn">ADD WEEKLY</button>
-  </div>
-  <div id="weeklyQuestBody"></div>
-</section>
+
         <!-- D1: Daily Quest (13h + Auto Dual-Clock Duration + Midnight Penalty) -->
         <div class="d-panel" data-dpanel="daily">
           <div id="dailyAlertBox" class="note-box">Logged: 0.0h / 13.0h — 13.0h left today.</div>
-          <div id="weeklyDueBanner" class="note-box" style="display:none; margin-top:8px; margin-bottom:10px;"></div>
+          
           <div class="form-grid-3">
             <div><label class="field-lbl">DAY</label><input id="dqDay" type="date" value="2026-12-27" /></div>
             <div>
@@ -1609,6 +1594,22 @@
             </table>
           </div>
         </div>
+        <div class="d-panel hidden" data-dpanel="weekly">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <select id="wqDay">
+          <option value="Monday">Monday</option>
+          <option value="Tuesday">Tuesday</option>
+          <option value="Wednesday">Wednesday</option>
+          <option value="Thursday">Thursday</option>
+          <option value="Friday">Friday</option>
+          <option value="Saturday">Saturday</option>
+          <option value="Sunday">Sunday</option>
+        </select>
+        <input id="wqTitle" type="text" placeholder="Weekly task (e.g., Physics past paper review)" />
+        <button type="button" class="sl-btn" id="addWeeklyQuestBtn">ADD WEEKLY</button>
+      </div>
+      <div id="weeklyQuestBody"></div>
+    </div>
       </div></section>
     </div>
   </div>
@@ -1645,6 +1646,7 @@
       sleepLogs: [],
       questLog: [],
       extraClasses: [],
+      weeklyQuests: [],
       briefingRows: [
         "Past Papers (Feb–Mar): 0/162",
         "(need 14 full papers/week for 2 rounds by Mar 31).",
@@ -2658,7 +2660,66 @@
       }
       return { rank: "D", reqText: "REQ C: 5x/SUBJ MCQ 40+ & CLS/PST 75%+" };
     }
+function getTodayWeekdayName() {
+  return new Date().toLocaleDateString("en-US", { weekday: "long" });
+}
 
+function getCurrentWeekKey() {
+  const now = new Date();
+  const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+}
+
+function renderWeeklyQuests() {
+  state.weeklyQuests = Array.isArray(state.weeklyQuests) ? state.weeklyQuests : [];
+  const weekKey = getCurrentWeekKey();
+  const todayName = getTodayWeekdayName();
+
+  state.weeklyQuests.forEach(q => {
+    if (q.weekKey !== weekKey) {
+      q.weekKey = weekKey;
+      q.done = false;
+    }
+  });
+
+  const dueToday = state.weeklyQuests
+    .map((q, idx) => ({ ...q, idx }))
+    .filter(q => q.day === todayName && !q.done);
+
+  const banner = document.getElementById("weeklyDueBanner");
+  if (banner) {
+    if (dueToday.length > 0) {
+      banner.style.display = "block";
+      banner.className = "note-box";
+      banner.innerHTML =
+        `<strong>${esc(todayName)} WEEKLY CHECKBOX ALERT (${dueToday.length} left):</strong> ` +
+        dueToday.map(q =>
+          `<label style="margin-left:10px; cursor:pointer;">` +
+          `<input type="checkbox" data-chk-wq="${q.idx}" /> ${esc(q.title)}</label>`
+        ).join("");
+    } else {
+      banner.style.display = "none";
+      banner.innerHTML = "";
+    }
+  }
+
+  const body = document.getElementById("weeklyQuestBody");
+  if (!body) return;
+  body.innerHTML = state.weeklyQuests.length
+    ? state.weeklyQuests.map((q, i) => `
+        <div style="display:flex; align-items:center; gap:8px; padding:4px 0;">
+          <input type="checkbox" data-chk-wq="${i}" ${q.done ? "checked" : ""} />
+          <span style="min-width:86px;">${esc(q.day)}</span>
+          <span style="${q.done ? "text-decoration:line-through;opacity:0.6;" : ""}">${esc(q.title)}</span>
+          <button type="button" class="sl-btn danger" data-del-wq="${i}">DEL</button>
+        </div>
+      `).join("")
+    : '<div class="muted">No weekly quests set yet.</div>';
+}
     function renderAll() {
       const passes = totalPassesAll();
       const cp = Math.min(600, passes * 6 + Math.floor(state.xp / 20));
