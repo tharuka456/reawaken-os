@@ -2668,9 +2668,10 @@
       const currentHp = Math.max(0, Math.min(effectiveMaxHp, Number(state.hp) ?? effectiveMaxHp));
       const mcqBonusMax = Math.max(0, effectiveMaxHp - rankBaseMaxHp);
       const totalWorkHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
-      const totalExtraHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? Number(b.rawHours ?? b.hours ?? 0) : 0), 0);
-      document.getElementById("hudWorkHours").textContent = `WORK HRS: ${totalWorkHrs.toFixed(1)}h TOTAL${totalExtraHrs > 0 ? ` · EXTRA: ${totalExtraHrs.toFixed(1)}h` : ""}`;
-      document.getElementById("hudMcqBoost").textContent = `MCQ MAX HP BONUS: +${mcqBonusMax}`;
+      const doneHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery !== "extra" && b.done ? Number(b.hours || 0) : 0), 0);
+const totalWorkHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
+const totalExtraHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? Number(b.rawHours ?? b.hours ?? 0) : 0), 0);
+document.getElementById("hudWorkHours").textContent = `WORK HRS: ${doneHrs.toFixed(1)}h / ${totalWorkHrs.toFixed(1)}h DONE${totalExtraHrs > 0 ? ` · EXTRA: ${totalExtraHrs.toFixed(1)}h` : ""}`;
       document.getElementById("hpText").textContent = `${currentHp} / ${effectiveMaxHp}`;
       document.getElementById("hpBar").style.width = `${Math.min(100, (currentHp / effectiveMaxHp) * 100)}%`;
       document.getElementById("cpText").textContent = `${cp} / 600`;
@@ -2690,15 +2691,18 @@
         ? state.mcqSets.map((m, i) => `<tr><td>${esc(m.subject)}</td><td>${m.correct}/${m.total}</td><td>${m.pct}%</td><td><button type="button" class="sl-btn danger" data-del-mcq="${i}">DEL</button></td></tr>`).join("")
         : '<tr><td colspan="4" class="muted">No MCQ sets logged yet.</td></tr>';
 
-      const totalHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
-      const alertBox = document.getElementById("dailyAlertBox");
-      const extraSuffix = totalExtraHrs > 0 ? ` (${totalExtraHrs.toFixed(1)}h extra non-study logged)` : "";
-      if (totalHrs < 13) {
-        const rem = (13 - totalHrs).toFixed(1);
-        alertBox.className = "note-box";
-        alertBox.textContent = `Logged: ${totalHrs.toFixed(1)}h / 13.0h — ${rem}h left (rollover grants ${rem}h next day if incomplete before midnight).${extraSuffix}`;
-      } else {
-        alertBox.className = "note-box ok";
+      const totalHrs = state.dailyQuests.reduceconst totalWorkHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery === "extra" ? 0 : Number(b.hours || 0)), 0);
+const doneHrs = state.dailyQuests.reduce((a, b) => a + (b.recovery !== "extra" && b.done ? Number(b.hours || 0) : 0), 0);
+const alertBox = document.getElementById("dailyAlertBox");
+const extraSuffix = totalExtraHrs > 0 ? ` (${totalExtraHrs.toFixed(1)}h extra non-study logged)` : "";
+if (doneHrs < 13) {
+  const rem = (13 - doneHrs).toFixed(1);
+  alertBox.className = "note-box";
+  alertBox.textContent = `Done: ${doneHrs.toFixed(1)}h / 13.0h (Planned: ${totalWorkHrs.toFixed(1)}h) — ${rem}h left before midnight.${extraSuffix}`;
+} else {
+  alertBox.className = "note-box ok";
+  alertBox.textContent = `13.0h target met! Done: ${doneHrs.toFixed(1)}h (Planned: ${totalWorkHrs.toFixed(1)}h) today.${extraSuffix}`;
+}
         alertBox.textContent = `13.0h target met! Logged: ${totalHrs.toFixed(1)}h today.${extraSuffix}`;
       }
       document.getElementById("dailyBody").innerHTML = state.dailyQuests.length
